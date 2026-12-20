@@ -61,10 +61,10 @@ textarea{height:130px;resize:vertical}.generate{width:100%;padding:15px;margin-t
   <label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com">
   <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters">
   <div class="modal-actions">
-   <button class="primary">Login</button>
-   <button class="secondary">Create account</button>
+   <button id="loginSubmit" type="button" class="primary" onclick="signIn()">Login</button>
+   <button type="button" class="secondary" onclick="signUp()">Create account</button>
   </div>
-  <button class="secondary" style="width:100%;margin-top:10px">Close</button>
+  <button type="button" class="secondary" style="width:100%;margin-top:10px" onclick="closeAuth()">Close</button>
   <p id="authStatus" class="small" role="status"></p>
  </div>
 </div>
@@ -87,11 +87,21 @@ function showUser(user){
 async function signIn(){
  const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;
  const status=document.getElementById("authStatus");
+ const button=document.getElementById("loginSubmit");
  if(!email||!password){status.textContent="Enter your email and password.";return;}
- status.textContent="Signing in...";
- const {data,error}=await supabase.auth.signInWithPassword({email,password});
- if(error){status.textContent=error.message;return;}
- showUser(data.user);status.textContent="Login successful.";setTimeout(closeAuth,700);
+ if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){status.textContent="Enter a valid email address.";return;}
+ status.textContent="Login button received. Connecting securely...";
+ if(button){button.disabled=true;button.textContent="Logging in...";}
+ try{
+  const {data,error}=await supabase.auth.signInWithPassword({email,password});
+  if(error){status.textContent="Login failed: "+error.message;return;}
+  if(!data?.user){status.textContent="Login did not return a user. Please try again.";return;}
+  showUser(data.user);status.textContent="Login successful.";setTimeout(closeAuth,700);
+ }catch(error){
+  status.textContent="Login request failed: "+(error?.message||"Network or browser error. Please refresh and try again.");
+ }finally{
+  if(button){button.disabled=false;button.textContent="Login";}
+ }
 }
 async function signUp(){
  const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;
@@ -140,9 +150,6 @@ document.getElementById("authButton").addEventListener("click",openAuth);
 document.getElementById("logoutButton").addEventListener("click",logout);
 document.getElementById("generateButton").addEventListener("click",generatePrompt);
 document.getElementById("copyButton").addEventListener("click",copyPrompt);
-document.querySelector(".modal-actions .primary").addEventListener("click",signIn);
-document.querySelector(".modal-actions .secondary").addEventListener("click",signUp);
-document.querySelector("#authModal .modal-card > .secondary").addEventListener("click",closeAuth);
 document.getElementById("authModal").addEventListener("click",(event)=>{
  if(event.target.id==="authModal") closeAuth();
 });
