@@ -26,8 +26,8 @@ textarea{height:130px;resize:vertical}.generate{width:100%;padding:15px;margin-t
  <div class="logo">✦ MAX AI STUDIO</div>
  <div class="actions">
   <span id="userLabel" class="small"></span>
-  <button id="authButton" class="login" onclick="document.getElementById('authModal').style.display='flex'">Login / Sign Up</button>
-  <button id="logoutButton" class="secondary" style="display:none" onclick="logout()">Logout</button>
+  <button id="authButton" class="login">Login / Sign Up</button>
+  <button id="logoutButton" class="secondary" style="display:none">Logout</button>
  </div>
 </header>
 <main>
@@ -46,10 +46,10 @@ textarea{height:130px;resize:vertical}.generate{width:100%;padding:15px;margin-t
   <select id="ratio"><option>9:16</option><option>16:9</option><option>1:1</option></select>
   <label for="scenes">Number of scenes</label>
   <select id="scenes"><option>4</option><option selected>5</option><option>6</option><option>8</option><option>10</option><option>12</option></select>
-  <button class="generate" id="generateButton" onclick="generatePrompt()">Generate AI Prompt ✨</button>
+  <button class="generate" id="generateButton">Generate AI Prompt ✨</button>
   <p id="status" role="status">Sign in to generate your video prompts.</p>
   <div id="result" class="result"></div>
-  <button id="copyButton" class="secondary" style="display:none;margin-top:12px" onclick="copyPrompt()">Copy Prompt</button>
+  <button id="copyButton" class="secondary" style="display:none;margin-top:12px">Copy Prompt</button>
  </div>
 </main>
 <footer>© 2026 Max AI Studio | Made with AI</footer>
@@ -61,10 +61,10 @@ textarea{height:130px;resize:vertical}.generate{width:100%;padding:15px;margin-t
   <label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com">
   <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters">
   <div class="modal-actions">
-   <button class="primary" onclick="signIn()">Login</button>
-   <button class="secondary" onclick="signUp()">Create account</button>
+   <button class="primary">Login</button>
+   <button class="secondary">Create account</button>
   </div>
-  <button class="secondary" style="width:100%;margin-top:10px" onclick="closeAuth()">Close</button>
+  <button class="secondary" style="width:100%;margin-top:10px">Close</button>
   <p id="authStatus" class="small" role="status"></p>
  </div>
 </div>
@@ -135,6 +135,20 @@ async function copyPrompt(){
  try{await navigator.clipboard.writeText(latestPrompt);setStatus("Prompt copied. You can paste it into your AI video tool.");}
  catch{setStatus("Copy is unavailable in this browser. Select the prompt text and copy it.");}
 }
+// Wire every control after the page elements and functions are available.
+document.getElementById("authButton").addEventListener("click",openAuth);
+document.getElementById("logoutButton").addEventListener("click",logout);
+document.getElementById("generateButton").addEventListener("click",generatePrompt);
+document.getElementById("copyButton").addEventListener("click",copyPrompt);
+document.querySelector(".modal-actions .primary").addEventListener("click",signIn);
+document.querySelector(".modal-actions .secondary").addEventListener("click",signUp);
+document.querySelector("#authModal .modal-card > .secondary").addEventListener("click",closeAuth);
+document.getElementById("authModal").addEventListener("click",(event)=>{
+ if(event.target.id==="authModal") closeAuth();
+});
+document.addEventListener("keydown",(event)=>{
+ if(event.key==="Escape") closeAuth();
+});
 supabase.auth.onAuthStateChange((_event,session)=>showUser(session?.user??null));
 supabase.auth.getSession().then(({data})=>showUser(data.session?.user??null));
 </script>
