@@ -33,7 +33,7 @@ textarea{height:130px;resize:vertical}.generate{width:100%;padding:15px;margin-t
 </header>
 <main>
  <h1>Create With AI ✨</h1><p class="subtitle">Your creative world starts here.</p>
- <div class="panel">
+ <section id="dashboard" class="dashboard"><h2>Welcome to your Dashboard ✨</h2><p class="subtitle">Choose a tool to start creating.</p><div class="dashboard-grid"><div class="dash-card"><h3>🎬 AI Video Prompt Generator</h3><p>Create scene-by-scene prompts for your videos.</p><button class="primary" type="button" onclick="openGenerator()">Open Generator</button></div><div class="dash-card"><h3>🖼️ AI Image Generator</h3><p>This tool is not connected yet.</p><button class="secondary" disabled>Coming Soon</button></div><div class="dash-card"><h3>🪄 Prompt Library</h3><p>Save and organize prompts in a future update.</p><button class="secondary" disabled>Coming Soon</button></div><div class="dash-card"><h3>👤 My Account</h3><p id="accountEmail">Your account email</p><button class="secondary" onclick="logout()">Logout</button></div></div></section><div id="generatorPanel" class="panel"><button class="secondary" type="button" onclick="showDashboard()" style="margin-bottom:14px">← Dashboard</button>
   <h2>AI Video Prompt Generator</h2>
   <label for="prompt">Describe your video idea</label>
   <textarea id="prompt" placeholder="Example: An emotional village-life story at sunset..."></textarea>
@@ -86,7 +86,7 @@ let latestPrompt = "";
 function openAuth(){document.getElementById("authModal").style.display="flex"}
 function closeAuth(){document.getElementById("authModal").style.display="none"}
 function setStatus(message){document.getElementById("status").textContent=message}
-function showUser(user){
+function showDashboard(){document.getElementById("dashboard").style.display="block";document.getElementById("generatorPanel").style.display="none";}\nfunction openGenerator(){document.getElementById("dashboard").style.display="none";document.getElementById("generatorPanel").style.display="block";}\nfunction showUser(user){
  const label=document.getElementById("userLabel");
  const authButton=document.getElementById("authButton");
  const logoutButton=document.getElementById("logoutButton");
