@@ -71,7 +71,15 @@ textarea{height:130px;resize:vertical}.generate{width:100%;padding:15px;margin-t
 <script>
 const SUPABASE_URL = "https://ikeimttwiajuugjtjphc.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_lSDf39Vn_laRMT8AmqfNhA_0ZDyb6JT";
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+// Keep the authentication UI responsive even if the Supabase CDN is temporarily unavailable.
+let supabaseClient = null;
+try {
+ if (window.supabase?.createClient) {
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+ }
+} catch (error) {
+ console.error("Supabase initialization failed:", error);
+}
 let latestPrompt = "";
 
 function openAuth(){document.getElementById("authModal").style.display="flex"}
@@ -88,12 +96,13 @@ async function signIn(){
  const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;
  const status=document.getElementById("authStatus");
  const button=document.getElementById("loginSubmit");
+ if(!supabaseClient){status.textContent="Login service could not load. Please refresh and try again.";return;}
  if(!email||!password){status.textContent="Enter your email and password.";return;}
- if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){status.textContent="Enter a valid email address.";return;}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent="Enter a valid email address.";return;}
  status.textContent="Login button received. Connecting securely...";
  if(button){button.disabled=true;button.textContent="Logging in...";}
  try{
-  const {data,error}=await supabase.auth.signInWithPassword({email,password});
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
   if(error){status.textContent="Login failed: "+error.message;return;}
   if(!data?.user){status.textContent="Login did not return a user. Please try again.";return;}
   showUser(data.user);status.textContent="Login successful.";setTimeout(closeAuth,700);
@@ -106,23 +115,24 @@ async function signIn(){
 async function signUp(){
  const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;
  const status=document.getElementById("authStatus");
+ if(!supabaseClient){status.textContent="Sign-up service could not load. Please refresh and try again.";return;}
  if(!email||!password){status.textContent="Enter your email and password.";return;}
  if(password.length<6){status.textContent="Password must be at least 6 characters.";return;}
  status.textContent="Creating account...";
- const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname}});
+ const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname}});
  if(error){status.textContent=error.message;return;}
  if(data.session){showUser(data.user);status.textContent="Account created and signed in.";setTimeout(closeAuth,700);}
  else{status.textContent="Account request received. Check your email to confirm, then log in.";}
 }
 async function logout(){
- const {error}=await supabase.auth.signOut();
+ const {error}=await supabaseClient.auth.signOut();
  if(error){setStatus(error.message);return;}
  showUser(null);document.getElementById("result").style.display="none";document.getElementById("copyButton").style.display="none";
 }
 async function generatePrompt(){
  const idea=document.getElementById("prompt").value.trim();
  if(!idea){setStatus("Please enter your video idea first.");return;}
- const {data:{session}}=await supabase.auth.getSession();
+ const {data:{session}}=await supabaseClient.auth.getSession();
  if(!session){setStatus("Please Login or Sign Up before generating.");openAuth();return;}
  const button=document.getElementById("generateButton");
  button.disabled=true;button.textContent="Generating...";setStatus("AI is creating your scene-by-scene video prompts...");
@@ -156,8 +166,12 @@ document.getElementById("authModal").addEventListener("click",(event)=>{
 document.addEventListener("keydown",(event)=>{
  if(event.key==="Escape") closeAuth();
 });
-supabase.auth.onAuthStateChange((_event,session)=>showUser(session?.user??null));
-supabase.auth.getSession().then(({data})=>showUser(data.session?.user??null));
+if(supabaseClient){
+ supabaseClient.auth.onAuthStateChange((_event,session)=>showUser(session?.user??null));
+ supabaseClient.auth.getSession()
+  .then(({data})=>showUser(data.session?.user??null))
+  .catch(error=>console.error("Could not restore session:",error));
+}
 </script>
 </body>
 </html>
