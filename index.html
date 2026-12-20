@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Max AI Studio</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#090d1b;
+ color:white;
+}
+header{
+ padding:20px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ border-bottom:1px solid #293047;
+}
+.logo{font-size:23px;font-weight:bold;color:#9b8cff}
+.login{
+ background:#7864ff;color:white;
+ border:0;padding:11px 18px;
+ border-radius:9px;
+}
+main{max-width:850px;margin:55px auto;padding:20px}
+h1{font-size:38px;text-align:center}
+.subtitle{text-align:center;color:#aab1c8}
+.panel{
+ background:#151c31;
+ border:1px solid #303b59;
+ padding:25px;border-radius:18px;
+ margin-top:35px;
+}
+label{display:block;margin-bottom:12px}
+textarea{
+ width:100%;height:145px;
+ padding:15px;border-radius:10px;
+ background:#0b1122;color:white;
+ border:1px solid #3b4666;
+ font-size:16px;resize:vertical;
+}
+select{
+ width:100%;padding:13px;
+ margin:15px 0;
+ background:#0b1122;color:white;
+ border:1px solid #3b4666;
+ border-radius:9px;
+}
+.generate{
+ width:100%;padding:15px;
+ background:linear-gradient(90deg,#7658ff,#b04cff);
+ border:0;border-radius:10px;
+ color:white;font-size:17px;
+ font-weight:bold;
+}
+#status{color:#b9b5ff;margin-top:18px}
+footer{text-align:center;color:#8992aa;padding:30px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">✦ MAX AI STUDIO</div>
+<button class="login">Login</button>
+</header>
+
+<main>
+<h1>Create With AI ✨</h1>
+<p class="subtitle">
+Your creative world starts here.
+</p>
+
+<div class="panel">
+<h2>AI Video Prompt Generator</h2>
+
+<label>Describe your video idea</label>
+<textarea id="prompt"
+placeholder="Describe the video you want to create..."></textarea>
+
+<label>Video Style</label>
+<select id="style">
+<option>Cinematic</option>
+<option>Realistic</option>
+<option>Anime</option>
+<option>3D Animation</option>
+<option>Instagram Reel</option>
+</select>
+
+<button class="generate" onclick="generatePrompt()">
+Generate AI Prompt ✨
+</button>
+
+<p id="status">
+AI connection will be activated in the next setup step.
+</p>
+</div>
+</main>
+
+<footer>
+© 2026 Max AI Studio | Made with AI
+</footer>
+
+<script>
+function generatePrompt(){
+ const idea=document.getElementById("prompt").value.trim();
+ const status=document.getElementById("status");
+
+ if(!idea){
+  status.textContent="Please enter your video idea first.";
+  return;
+ }
+
+ status.textContent=
+ "Your idea is ready. AI backend connection is the next setup step.";
+}
+</script>
+
+</body>
+</html>
