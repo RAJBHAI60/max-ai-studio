@@ -86,7 +86,9 @@ let latestPrompt = "";
 function openAuth(){document.getElementById("authModal").style.display="flex"}
 function closeAuth(){document.getElementById("authModal").style.display="none"}
 function setStatus(message){document.getElementById("status").textContent=message}
-function showDashboard(){document.getElementById("dashboard").style.display="block";document.getElementById("generatorPanel").style.display="none";}\nfunction openGenerator(){document.getElementById("dashboard").style.display="none";document.getElementById("generatorPanel").style.display="block";}\nfunction showUser(user){
+function showDashboard(){document.getElementById("dashboard").style.display="block";document.getElementById("generatorPanel").style.display="none";}
+function openGenerator(){document.getElementById("dashboard").style.display="none";document.getElementById("generatorPanel").style.display="block";}
+function showUser(user){
  const label=document.getElementById("userLabel");
  const authButton=document.getElementById("authButton");
  const logoutButton=document.getElementById("logoutButton");
